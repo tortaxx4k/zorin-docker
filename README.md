@@ -28,6 +28,27 @@ docker compose up -d
 
 Ouvrez ce dépôt dans un Codespace avec Docker/Compose disponible, lancez `docker compose up -d`, puis ouvrez le port **8006** dans l'onglet *Ports*. Le transfert de port Codespaces est privé par défaut ; l'émulation logicielle fonctionne sans `/dev/kvm`, mais peut être lente.
 
+## Workflow GitHub Actions
+
+Le workflow **Build and publish container** (`.github/workflows/publish.yml`) construit l'image Linux `amd64` et la publie sur GitHub Container Registry (GHCR) :
+
+- Une pull request vers `main` vérifie que l'image se construit, sans la publier.
+- Un push sur `main` publie `ghcr.io/tortaxx4k/zorin-docker:main` et `:latest`.
+- Un tag Git commençant par `v` publie aussi l'image avec ce tag, par exemple `:v1.0.0`.
+- Pour le lancer manuellement, ouvrez l'onglet **Actions**, choisissez **Build and publish container**, puis **Run workflow**.
+
+Le workflow dispose déjà des permissions nécessaires via `GITHUB_TOKEN` ; aucun secret supplémentaire n'est requis. Il construit et publie l'image, mais ne laisse pas tourner la VM Zorin. Pour démarrer la VM avec l'image publiée :
+
+```sh
+docker pull ghcr.io/tortaxx4k/zorin-docker:latest
+docker run -d --name zorin-os \
+  -p 127.0.0.1:8006:6080 \
+  -v "$PWD/storage:/storage" \
+  ghcr.io/tortaxx4k/zorin-docker:latest
+```
+
+Sur un hôte Linux avec KVM, ajoutez `--device /dev/kvm`. L'image est publique et peut être récupérée sans `docker login`.
+
 ## Utilisation sans Compose
 
 ```sh
