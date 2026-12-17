@@ -1,0 +1,66 @@
+# Zorin OS dans Docker
+
+Lancez l'installateur officiel de Zorin OS dans une machine virtuelle QEMU, puis accédez-y depuis votre navigateur avec noVNC. L'image ISO est téléchargée depuis le lien officiel Zorin ; elle n'est pas redistribuée dans ce dépôt ni dans l'image Docker.
+
+> Ce projet indépendant n'est ni affilié à Zorin OS ni approuvé par ses développeurs.
+
+## Démarrage rapide
+
+Prérequis : Docker avec Compose v2. Sous Linux, Docker peut utiliser KVM pour accélérer la VM. Sans KVM (notamment dans GitHub Codespaces ou Docker Desktop), QEMU passe automatiquement en émulation logicielle, nettement plus lente.
+
+```sh
+git clone https://github.com/tortaxx4k/zorin-docker.git
+cd zorin-docker
+docker compose up -d --build
+```
+
+Ouvrez [http://localhost:8006/vnc.html?autoconnect=true&resize=scale](http://localhost:8006/vnc.html?autoconnect=true&resize=scale) et suivez l'installateur Zorin. Le disque virtuel `storage/zorin.qcow2` est conservé entre les redémarrages.
+
+Après l'installation, arrêtez le conteneur, réglez `BOOT_ORDER` sur `c` dans `compose.yaml`, puis relancez-le pour démarrer sur le disque installé :
+
+```sh
+docker compose down
+# Modifier BOOT_ORDER à c dans compose.yaml, puis :
+docker compose up -d
+```
+
+## GitHub Codespaces
+
+Ouvrez ce dépôt dans un Codespace avec Docker/Compose disponible, lancez `docker compose up -d`, puis ouvrez le port **8006** dans l'onglet *Ports*. Le transfert de port Codespaces est privé par défaut ; l'émulation logicielle fonctionne sans `/dev/kvm`, mais peut être lente.
+
+## Utilisation sans Compose
+
+```sh
+docker build -t zorin-docker .
+docker run -d --name zorin-os \
+  -p 8006:6080 \
+  -v "$PWD/storage:/storage" \
+  zorin-docker
+```
+
+Sur un hôte Linux avec KVM, ajoutez `--device /dev/kvm` à la commande ci-dessus, ou utilisez le fichier Compose d'extension :
+
+```sh
+docker compose -f compose.yaml -f compose.kvm.yaml up -d
+```
+
+Sous PowerShell, remplacez le montage par `-v "${PWD}/storage:/storage"`.
+
+## Configuration
+
+Les paramètres peuvent être définis dans `compose.yaml` ou passés avec `-e` à `docker run`.
+
+| Variable | Défaut | Description |
+| --- | --- | --- |
+| `ISO_URL` | `https://zrn.co/18core64` | URL de l'ISO si aucune ISO n'est déjà présente |
+| `ISO_PATH` | `/storage/zorin-os.iso` | Chemin de l'ISO dans le conteneur |
+| `DISK_PATH` | `/storage/zorin.qcow2` | Chemin du disque virtuel persistant |
+| `DISK_SIZE` | `64G` | Taille initiale du disque, uniquement à sa création |
+| `RAM_SIZE` | `4G` | Mémoire allouée à la VM |
+| `CPU_CORES` | `2` | Nombre de processeurs virtuels |
+| `BOOT_ORDER` | `dc` | Ordre de démarrage QEMU : `d` (ISO) puis `c` (disque) |
+| `KVM` | `auto` | Mettre à `off` pour forcer l'émulation logicielle |
+
+Une ISO locale peut remplacer le téléchargement automatique en la plaçant dans `storage/zorin-os.iso`, ou en montant un fichier ISO et en définissant `ISO_PATH`. Pour choisir une autre édition ou version, fournissez une `ISO_URL` officielle.
+
+Le service noVNC n'a pas d'authentification intégrée. Gardez le port 8006 privé et ne l'exposez pas directement à Internet. Compose construit l'image localement à partir du `Dockerfile`.

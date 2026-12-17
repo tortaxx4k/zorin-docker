@@ -1,0 +1,4 @@
+services:
+  zorin:
+    devices:
+      - /dev/kvm:/dev/kvm

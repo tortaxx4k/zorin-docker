@@ -1,0 +1,6 @@
+.git
+.github
+.devcontainer
+storage
+*.iso
+*.qcow2

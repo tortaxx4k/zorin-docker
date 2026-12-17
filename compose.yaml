@@ -1,0 +1,16 @@
+services:
+  zorin:
+    image: ghcr.io/tortaxx4k/zorin-docker:latest
+    build: .
+    container_name: zorin-os
+    ports:
+      - "127.0.0.1:8006:6080"
+    environment:
+      RAM_SIZE: 4G
+      CPU_CORES: "2"
+      DISK_SIZE: 64G
+      BOOT_ORDER: dc
+    volumes:
+      - ./storage:/storage
+    restart: unless-stopped
+    stop_grace_period: 2m
