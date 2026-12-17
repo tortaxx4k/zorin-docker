@@ -7,6 +7,9 @@
       "dockerDashComposeVersion": "v2"
     }
   },
+  "containerEnv": {
+    "PORT_BIND": "0.0.0.0"
+  },
   "forwardPorts": [8006],
   "portsAttributes": {
     "8006": {
