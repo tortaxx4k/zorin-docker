@@ -29,8 +29,8 @@ docker compose up -d
 ### Démarrage automatique
 
 1. Sur GitHub, cliquez sur **Code → Codespaces → Create codespace on main**.
-2. Attendez la création du Codespace et le premier téléchargement de l'ISO Zorin.
-3. Le navigateur ouvre automatiquement le bureau Zorin. Sinon, ouvrez le port **8006** dans l'onglet *Ports*.
+2. Attendez la création du Codespace et le premier téléchargement de l'ISO Zorin. Le visualiseur noVNC apparaît immédiatement ; la VM devient connectable une fois l'ISO téléchargée et QEMU démarré.
+3. Le navigateur ouvre automatiquement le visualiseur. Sinon, ouvrez le port **8006** dans l'onglet *Ports*.
 
 La configuration `.devcontainer/devcontainer.json` installe Docker-in-Docker, récupère l'image GHCR et démarre la VM automatiquement à chaque démarrage du Codespace. Elle lie aussi le port au réseau du Codespace pour que le transfert de port puisse l'atteindre ; ce port reste privé par défaut. En Docker local, le port reste limité à `localhost`. Le disque et l'ISO sont conservés dans `storage/` avec les fichiers du Codespace. L'absence habituelle de KVM dans Codespaces signifie que la VM tourne en émulation logicielle, plus lente.
 

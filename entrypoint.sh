@@ -12,6 +12,8 @@ BOOT_ORDER="${BOOT_ORDER:-dc}"
 
 mkdir -p "$STORAGE_DIR" "$(dirname "$ISO_PATH")" "$(dirname "$DISK_PATH")"
 
+websockify --web /usr/share/novnc 6080 localhost:5900 &
+
 if [ ! -s "$ISO_PATH" ]; then
     if [ -z "$ISO_URL" ]; then
         echo "No ISO found at $ISO_PATH. Set ISO_URL or mount an ISO there." >&2
@@ -43,8 +45,6 @@ else
     CPU_MODEL="max"
     echo "KVM is unavailable; using software emulation (slower)."
 fi
-
-websockify --web /usr/share/novnc 6080 localhost:5900 &
 
 echo "Open http://localhost:8006/vnc.html?autoconnect=true&resize=scale"
 exec qemu-system-x86_64 \
