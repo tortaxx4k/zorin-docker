@@ -13,6 +13,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY entrypoint.sh /entrypoint.sh
+COPY index.html /usr/share/novnc/index.html
 RUN chmod 0755 /entrypoint.sh
 
 EXPOSE 6080

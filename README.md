@@ -14,7 +14,7 @@ cd zorin-docker
 docker compose up -d --build
 ```
 
-Ouvrez [http://localhost:8006/vnc.html?autoconnect=true&resize=scale](http://localhost:8006/vnc.html?autoconnect=true&resize=scale) et suivez l'installateur Zorin. Le disque virtuel `storage/zorin.qcow2` est conservé entre les redémarrages.
+Ouvrez [http://localhost:8006](http://localhost:8006) : la racine redirige directement vers la console de la VM. Le disque virtuel `storage/zorin.qcow2` est conservé entre les redémarrages.
 
 Après l'installation, arrêtez le conteneur, réglez `BOOT_ORDER` sur `c` dans `compose.yaml`, puis relancez-le pour démarrer sur le disque installé :
 
@@ -30,9 +30,9 @@ docker compose up -d
 
 1. Sur GitHub, cliquez sur **Code → Codespaces → Create codespace on main**.
 2. Attendez la création du Codespace et le premier téléchargement de l'ISO Zorin. Le visualiseur noVNC apparaît immédiatement ; la VM devient connectable une fois l'ISO téléchargée et QEMU démarré.
-3. Le navigateur ouvre le visualiseur noVNC. Cliquez sur **Connect** pour afficher l'écran de la VM, ou ouvrez le port 8006 avec `/vnc.html?autoconnect=true&resize=scale` ajouté à son URL pour lancer la connexion automatiquement.
+3. Le navigateur ouvre directement la console de la VM via la racine du port 8006.
 
-La configuration `.devcontainer/devcontainer.json` installe Docker-in-Docker, récupère l'image GHCR et démarre la VM automatiquement à chaque démarrage du Codespace. Elle lie aussi le port au réseau du Codespace pour que le transfert de port puisse l'atteindre ; ce port reste privé par défaut. En Docker local, le port reste limité à `localhost`. Le disque et l'ISO sont conservés dans `storage/` avec les fichiers du Codespace. L'absence habituelle de KVM dans Codespaces signifie que la VM tourne en émulation logicielle, plus lente.
+La configuration `.devcontainer/devcontainer.json` installe Docker-in-Docker, récupère l'image GHCR et démarre la VM automatiquement à chaque démarrage du Codespace. Elle lie aussi le port au réseau du Codespace pour que le transfert de port puisse l'atteindre ; ce port reste privé par défaut. En Docker local, le port reste limité à `localhost`. Le disque et l'ISO sont conservés dans `storage/` avec les fichiers du Codespace. À défaut de KVM, la VM utilise l'émulation logicielle. La mémoire et les cœurs CPU sont détectés automatiquement depuis les ressources visibles par le conteneur ; QEMU reçoit 75 % de la mémoire détectée afin de laisser une marge au système et au conteneur.
 
 Pour consulter les logs ou arrêter la VM depuis le terminal du Codespace :
 
@@ -90,8 +90,8 @@ Les paramètres peuvent être définis dans `compose.yaml` ou passés avec `-e` 
 | `ISO_PATH` | `/storage/zorin-os.iso` | Chemin de l'ISO dans le conteneur |
 | `DISK_PATH` | `/storage/zorin.qcow2` | Chemin du disque virtuel persistant |
 | `DISK_SIZE` | `64G` | Taille initiale du disque, uniquement à sa création |
-| `RAM_SIZE` | `4G` | Mémoire allouée à la VM |
-| `CPU_CORES` | `2` | Nombre de processeurs virtuels |
+| `RAM_SIZE` | `auto` (75 % de la mémoire détectée) | Mémoire allouée à la VM ; remplacez `auto` par une valeur comme `4G` pour la fixer |
+| `CPU_CORES` | `auto` (cœurs CPU détectés) | Nombre de processeurs virtuels ; remplacez `auto` par un nombre comme `2` pour le fixer |
 | `BOOT_ORDER` | `dc` | Ordre de démarrage QEMU : `d` (ISO) puis `c` (disque) |
 | `KVM` | `auto` | Mettre à `off` pour forcer l'émulation logicielle |
 
