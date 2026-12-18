@@ -16,12 +16,10 @@ docker compose up -d --build
 
 Ouvrez [http://localhost:8006](http://localhost:8006) : la racine redirige directement vers la console de la VM. Le disque virtuel `storage/zorin.qcow2` est conservé entre les redémarrages.
 
-Après l'installation, arrêtez le conteneur, réglez `BOOT_ORDER` sur `c` dans `compose.yaml`, puis relancez-le pour démarrer sur le disque installé :
+Le disque virtuel est essayé avant l'ISO. Au premier démarrage, comme il est vide, la VM lance automatiquement l'installateur depuis l'ISO ; après l'installation, les redémarrages démarrent sur Zorin au lieu de relancer l'installateur.
 
 ```sh
-docker compose down
-# Modifier BOOT_ORDER à c dans compose.yaml, puis :
-docker compose up -d
+docker compose up -d --force-recreate zorin
 ```
 
 ## GitHub Codespaces
@@ -92,7 +90,7 @@ Les paramètres peuvent être définis dans `compose.yaml` ou passés avec `-e` 
 | `DISK_SIZE` | `64G` | Taille initiale du disque, uniquement à sa création |
 | `RAM_SIZE` | `auto` (75 % de la mémoire détectée) | Mémoire allouée à la VM ; remplacez `auto` par une valeur comme `4G` pour la fixer |
 | `CPU_CORES` | `auto` (cœurs CPU détectés) | Nombre de processeurs virtuels ; remplacez `auto` par un nombre comme `2` pour le fixer |
-| `BOOT_ORDER` | `dc` | Ordre de démarrage QEMU : `d` (ISO) puis `c` (disque) |
+| `BOOT_ORDER` | `cd` | Ordre de démarrage QEMU : `c` (disque) puis `d` (ISO) |
 | `KVM` | `auto` | Mettre à `off` pour forcer l'émulation logicielle |
 
 Une ISO locale peut remplacer le téléchargement automatique en la plaçant dans `storage/zorin-os.iso`, ou en montant un fichier ISO et en définissant `ISO_PATH`. Pour choisir une autre édition ou version, fournissez une `ISO_URL` officielle.

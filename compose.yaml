@@ -9,7 +9,7 @@ services:
       RAM_SIZE: "${RAM_SIZE:-auto}"
       CPU_CORES: "${CPU_CORES:-auto}"
       DISK_SIZE: 64G
-      BOOT_ORDER: dc
+      BOOT_ORDER: cd
     volumes:
       - ./storage:/storage
     restart: unless-stopped

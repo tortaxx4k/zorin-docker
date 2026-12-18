@@ -8,7 +8,7 @@ DISK_PATH="${DISK_PATH:-${STORAGE_DIR}/zorin.qcow2}"
 DISK_SIZE="${DISK_SIZE:-64G}"
 RAM_SIZE="${RAM_SIZE:-auto}"
 CPU_CORES="${CPU_CORES:-auto}"
-BOOT_ORDER="${BOOT_ORDER:-dc}"
+BOOT_ORDER="${BOOT_ORDER:-cd}"
 
 count_cpu_list() {
     awk -F, '{
